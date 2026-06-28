@@ -514,7 +514,7 @@
 
     <div class="hero-actions">
       <a href="#cta" class="btn btn-primary btn-lg">Entrar na lista de espera</a>
-      <a href="#como-funciona" class="btn-outline-overlay">Ver como funciona</a>
+      <a href="#como-funciona" class="btn btn-outline-overlay">Ver como funciona</a>
     </div>
 
     <div class="hero-trust">
@@ -847,12 +847,24 @@
     </div>
     <h2 id="cta-heading">Pare de aprovar compras pelo WhatsApp.</h2>
     <p>Entre na lista de espera. Entramos em contato em 48h para configurar o Fluxio junto com você.</p>
-    <div class="cta-form">
-      <a
-        class="btn btn-primary btn-lg"
-        href="mailto:rabbitlabtech@gmail.com?subject=Quero%20entrar%20na%20lista%20do%20Fluxio&body=Ol%C3%A1%2C%20tenho%20interesse%20em%20conhecer%20o%20Fluxio."
-      >Quero minha vaga</a>
-    </div>
+    <!-- Usando o FormSubmit para enviar direto para o seu e-mail -->
+    <form action="https://formsubmit.co/rabbitlabtech@gmail.com" method="POST" class="cta-form">
+      <!-- Campo de e-mail -->
+      <input 
+        type="email" 
+        name="email" 
+        class="cta-input" 
+        placeholder="Seu melhor e-mail corporativo" 
+        required 
+      />
+      
+      <!-- Configurações ocultas do FormSubmit (opcional, mas recomendado) -->
+      <input type="hidden" name="_subject" value="Novo lead na Lista de Espera - Fluxio!" />
+      <input type="hidden" name="_captcha" value="false" />
+      
+      <!-- Botão de envio -->
+      <button type="submit" class="btn btn-primary btn-lg">Quero minha vaga</button>
+    </form>
     <p class="cta-note">
       Ou mande um e-mail diretamente para
       <a href="mailto:rabbitlabtech@gmail.com" style="color:var(--accent);text-decoration:none">rabbitlabtech@gmail.com</a>
