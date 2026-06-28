@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Fluxio é a plataforma de gestão de compras para PMEs. Aprovação por e-mail, trilha de auditoria e controle de orçamento — sem WhatsApp, sem planilha."/>
+  <meta property="og:title" content="Fluxio · Gestão de compras para PMEs"/>
+  <meta property="og:description" content="Compras aprovadas. Com rastro. Sem WhatsApp."/>
+  <meta property="og:type" content="website"/>
+  <meta name="theme-color" content="#0F1F3D"/>
+  <title>Fluxio · Gestão de compras para PMEs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; }
+
+    /* ── TOKENS — DARK MODE ─────────────────────── */
+    :root {
+      --bg:            #0A0C12;
+      --surface:       #12151F;
+      --elevated:      #1A1E2E;
+      --navy:          #060810;
+      --primary:       #3B82F6;
+      --primary-hover: #2563EB;
+      --accent:        #22D3C8;
+      --on-surface:    #F0F4FF;
+      --on-muted:      #94A3B8;
+      --on-faint:      #4B5675;
+      --on-overlay:    #FFFFFF;
+      --on-ov-muted:   #94A3B8;
+      --border:        #1E2438;
+      --border-strong: #2A3050;
+      --success:       #22C55E;
+      --success-bg:    rgba(34,197,94,.12);
+      --success-bd:    rgba(34,197,94,.3);
+      --warning:       #F59E0B;
+      --warning-bg:    rgba(245,158,11,.12);
+      --warning-bd:    rgba(245,158,11,.3);
+      --error:         #F87171;
+      --error-bg:      rgba(248,113,113,.12);
+      --error-bd:      rgba(248,113,113,.3);
+      --info:          #38BDF8;
+      --info-bg:       rgba(56,189,248,.12);
+      --info-bd:       rgba(56,189,248,.3);
+      --r-sm:   6px;
+      --r-md:   8px;
+      --r-lg:   12px;
+      --r-xl:   16px;
+      --r-full: 9999px;
+      --elev-sm: 0 1px 2px rgba(15,23,42,.05);
+      --elev-md: 0 4px 12px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.04);
+      --dur:  150ms;
+      --ease: cubic-bezier(.2,.6,.2,1);
+      --container: 1200px;
+      --gutter: clamp(20px, 4vw, 48px);
+    }
+
+    /* ── BASE ───────────────────────────────────── */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-size: .9375rem;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }
+    section { padding: clamp(56px, 9vw, 96px) var(--gutter); }
+
+    /* ── BUTTONS ────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 40px; padding: 0 18px; border: none; border-radius: var(--r-md);
+      font-size: .8125rem; font-weight: 500; cursor: pointer;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+                  border-color var(--dur) var(--ease);
+      white-space: nowrap; text-decoration: none;
+    }
+    .btn-primary   { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--elevated); color: var(--on-surface); border: .5px solid var(--border-strong); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-ghost     { background: transparent; color: var(--on-muted); }
+    .btn-ghost:hover { background: var(--elevated); color: var(--on-surface); }
+    .btn-lg        { height: 44px; padding: 0 24px; font-size: .9375rem; }
+    .btn-outline-overlay {
+      background: transparent; color: var(--on-overlay);
+      border: .5px solid rgba(255,255,255,.25); border-radius: var(--r-md);
+      height: 44px; padding: 0 24px; font-size: .9375rem; font-weight: 500;
+      cursor: pointer; transition: background var(--dur) var(--ease);
+    }
+    .btn-outline-overlay:hover { background: rgba(255,255,255,.08); }
+    .btn-approve { background: var(--success); color: #fff; }
+    .btn-reject  { background: transparent; color: var(--error); border: .5px solid var(--error); }
+    .btn-full    { width: 100%; }
+
+    /* ── EYEBROW ────────────────────────────────── */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .6875rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .eyebrow-pill {
+      background: rgba(34,211,200,.12);
+      border: .5px solid rgba(34,211,200,.25);
+      border-radius: var(--r-full);
+      padding: 4px 12px;
+      color: var(--accent);
+    }
+
+    /* ── NAV ────────────────────────────────────── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,12,18,.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: .5px solid var(--border);
+      height: 64px;
+    }
+    .nav-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+      height: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-mark {
+      width: 32px; height: 32px;
+      background: var(--primary); border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-logo-mark svg { width: 18px; height: 18px; }
+    .nav-wordmark {
+      font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em;
+      color: var(--on-surface);
+    }
+    .nav-wordmark span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    @media (max-width: 600px) {
+      .nav-links .btn-ghost { display: none; }
+    }
+
+    /* ── HERO ───────────────────────────────────── */
+    .hero {
+      background: #060810;
+      padding: clamp(64px, 10vw, 112px) var(--gutter) 0;
+    }
+    .hero-inner { max-width: var(--container); margin: 0 auto; }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 500; letter-spacing: -.03em; line-height: 1.1;
+      color: #fff; max-width: 680px; margin-bottom: 20px;
+    }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero-sub {
+      font-size: clamp(.9375rem, 2vw, 1.0625rem);
+      color: var(--on-ov-muted); max-width: 520px;
+      line-height: 1.7; margin-bottom: 36px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+    .hero-trust   { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 56px; }
+    .trust-item   { display: flex; align-items: center; gap: 7px; font-size: .8125rem; color: var(--on-ov-muted); }
+    .trust-dot    { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+    /* ── PRODUCT MOCK ───────────────────────────── */
+    .mock-wrap {
+      background: var(--surface);
+      border: .5px solid var(--border);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      overflow: hidden;
+      box-shadow: var(--elev-md);
+    }
+    .mock-bar {
+      height: 44px; background: var(--surface);
+      border-bottom: .5px solid var(--border);
+      display: flex; align-items: center; padding: 0 16px; gap: 6px;
+    }
+    .mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mock-bar-addr {
+      flex: 1; height: 22px; background: var(--elevated);
+      border-radius: var(--r-sm); margin: 0 12px;
+    }
+    .mock-body { display: flex; min-height: 300px; }
+    .mock-sidebar {
+      width: 188px; flex-shrink: 0;
+      background: var(--navy); padding: 12px 0;
+    }
+    .mock-sb-logo {
+      padding: 8px 14px 14px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: .5px solid rgba(255,255,255,.06);
+      margin-bottom: 8px;
+    }
+    .mock-sb-mark {
+      width: 22px; height: 22px; background: var(--primary);
+      border-radius: 5px; display: flex; align-items: center; justify-content: center;
+    }
+    .mock-sb-mark svg { width: 13px; height: 13px; }
+    .mock-sb-name { font-size: .8125rem; font-weight: 500; color: #fff; }
+    .mock-sb-name span { color: var(--accent); }
+    .mock-nav-item {
+      height: 34px; display: flex; align-items: center; gap: 8px;
+      padding: 0 10px; margin: 1px 8px; border-radius: 6px;
+      font-size: .75rem; color: var(--on-ov-muted); cursor: default;
+    }
+    .mock-nav-item svg {
+      width: 14px; height: 14px; flex-shrink: 0;
+      stroke: currentColor; stroke-width: 1.5; fill: none;
+    }
+    .mock-nav-item.active {
+      background: rgba(34,211,200,.12); color: var(--accent);
+    }
+    .mock-content { flex: 1; padding: 20px; background: var(--bg); min-width: 0; }
+    .mock-title { font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; margin-bottom: 14px; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-tile {
+      background: var(--surface); border: .5px solid var(--border);
+      border-radius: var(--r-lg); padding: 12px; position: relative; overflow: hidden;
+    }
+    .stat-tile::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; border-radius: 2px 2px 0 0;
+    }
+    .st-w::before { background: var(--warning); }
+    .st-p::before { background: var(--primary); }
+    .st-s::before { background: var(--success); }
+    .st-i::before { background: var(--info); }
+    .stat-eye  { font-size: .625rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--on-faint); margin-bottom: 5px; }
+    .stat-val  { font-family: 'JetBrains Mono', monospace; font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; color: var(--on-surface); }
+    .stat-meta { font-size: .625rem; color: var(--on-faint); margin-top: 2px; }
+    .stat-meta.up { color: var(--success); }
+    .mock-table { background: var(--surface); border: .5px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+    .mock-thead {
+      display: grid; grid-template-columns: 1.8fr 1fr 1fr .9fr;
+      background: var(--bg); border-bottom: .5px solid var(--border);
+      padding: 0 14px; height: 30px; align-items: center;
+    }
+    .mock-thead span { font-size: .625rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--on-faint); }
+    .mock-tr {
+      display: grid; grid-template-columns: 1.8fr 1fr 1fr .9fr;
+      padding: 0 14px; height: 42px; align-items: center;
+      border-bottom: .5px solid var(--elevated);
+      transition: background var(--dur) var(--ease);
+    }
+    .mock-tr:last-child { border-bottom: none; }
+    .mock-tr:hover { background: var(--bg); }
+    .mock-td { font-size: .75rem; color: var(--on-muted); }
+    .mock-td.strong { color: var(--on-surface); font-weight: 500; }
+    .mock-td.mono   { font-family: 'JetBrains Mono', monospace; font-size: .6875rem; font-weight: 500; }
+    .badge {
+      display: inline-flex; align-items: center;
+      height: 18px; padding: 0 7px; border-radius: var(--r-full);
+      font-size: .625rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+      border: .5px solid;
+    }
+    .badge-pending  { background: var(--warning-bg); color: #92400E; border-color: var(--warning-bd); }
+    .badge-approved { background: var(--success-bg); color: #065F46; border-color: var(--success-bd); }
+    .badge-quoting  { background: var(--info-bg);    color: #1D4ED8; border-color: var(--info-bd);    }
+    .badge-draft    { background: rgba(71,85,105,.2); color: #94A3B8; border-color: rgba(71,85,105,.4); }
+
+    /* ── PAIN ───────────────────────────────────── */
+    .pain-section { background: var(--surface); }
+    .section-header { margin-bottom: 40px; }
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 500; letter-spacing: -.02em; line-height: 1.2;
+      color: var(--on-surface); margin-bottom: 10px; max-width: 560px;
+    }
+    .section-sub {
+      font-size: .9375rem; color: var(--on-muted);
+      max-width: 520px; line-height: 1.7;
+    }
+    .pain-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px; background: var(--border);
+      border: .5px solid var(--border); border-radius: var(--r-xl); overflow: hidden;
+    }
+    .pain-card { background: var(--surface); padding: 28px; }
+    .pain-icon {
+      width: 36px; height: 36px; border-radius: var(--r-md);
+      background: var(--elevated);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .pain-icon svg { width: 18px; height: 18px; stroke: var(--on-muted); stroke-width: 1.5; fill: none; }
+    .pain-card h3 { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; margin-bottom: 8px; }
+    .pain-card p  { font-size: .8125rem; color: var(--on-muted); line-height: 1.7; }
+
+    /* ── HOW ────────────────────────────────────── */
+    .how-section { background: var(--bg); }
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .how-card {
+      background: var(--surface); border: .5px solid var(--border);
+      border-radius: var(--r-xl); padding: 28px;
+    }
+    .how-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; font-weight: 500; color: var(--on-faint); margin-bottom: 18px;
+    }
+    .how-card h3 { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; margin-bottom: 8px; }
+    .how-card p  { font-size: .8125rem; color: var(--on-muted); line-height: 1.7; }
+
+    /* ── FEATURE ────────────────────────────────── */
+    .feature-section {
+      background: var(--surface);
+      border-top: .5px solid var(--border);
+      border-bottom: .5px solid var(--border);
+    }
+    .feature-inner {
+      max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+    }
+    @media (max-width: 768px) { .feature-inner { grid-template-columns: 1fr; gap: 40px; } }
+    .feature-text h2 {
+      font-size: clamp(1.375rem, 3vw, 1.875rem);
+      font-weight: 500; letter-spacing: -.02em; line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .feature-text p { font-size: .9375rem; color: var(--on-muted); line-height: 1.7; margin-bottom: 24px; }
+    .check-list   { display: flex; flex-direction: column; gap: 10px; }
+    .check-item   { display: flex; align-items: flex-start; gap: 10px; font-size: .8125rem; color: var(--on-muted); }
+    .check-item svg { width: 15px; height: 15px; stroke: var(--success); stroke-width: 1.5; fill: none; flex-shrink: 0; margin-top: 3px; }
+    .email-mock {
+      background: var(--surface); border: .5px solid var(--border);
+      border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--elev-md);
+    }
+    .email-header {
+      background: var(--navy); padding: 14px 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .email-header svg { width: 20px; height: 20px; }
+    .email-logo-text { font-size: .8125rem; font-weight: 500; color: #fff; }
+    .email-logo-text span { color: var(--accent); }
+    .email-body { padding: 20px; }
+    .email-greeting { font-size: .8125rem; color: var(--on-muted); margin-bottom: 14px; }
+    .email-greeting strong { color: var(--on-surface); }
+    .email-req-box {
+      background: var(--info-bg); border: .5px solid var(--info-bd);
+      border-radius: var(--r-lg); padding: 14px; margin-bottom: 16px;
+    }
+    .email-req-row { font-size: .75rem; color: var(--on-muted); margin-bottom: 4px; display: flex; gap: 8px; }
+    .email-req-row strong { color: var(--on-surface); font-weight: 500; min-width: 80px; }
+    .email-req-row:last-child { margin-bottom: 0; }
+    .email-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+    .email-btn {
+      height: 34px; padding: 0 14px; border-radius: var(--r-md);
+      font-size: .75rem; font-weight: 500; cursor: pointer; font-family: inherit;
+      border: none; transition: opacity var(--dur) var(--ease);
+    }
+    .email-btn:hover { opacity: .88; }
+    .email-btn-approve { background: var(--success); color: #fff; }
+    .email-btn-reject  { background: transparent; color: var(--error); border: .5px solid var(--error); }
+    .email-footer { font-size: .6875rem; color: var(--on-faint); border-top: .5px solid var(--border); padding-top: 12px; }
+
+    /* ── QUOTES ─────────────────────────────────── */
+    .proof-section { background: var(--bg); }
+    .quotes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .quote-card {
+      background: var(--surface); border: .5px solid var(--border);
+      border-radius: var(--r-xl); padding: 24px;
+      transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .quote-card:hover { box-shadow: var(--elev-sm); border-color: var(--border-strong); }
+    .quote-text { font-size: .9375rem; color: var(--on-muted); line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+    .quote-author { display: flex; align-items: center; gap: 10px; }
+    .quote-avatar {
+      width: 32px; height: 32px; border-radius: var(--r-full);
+      background: var(--elevated); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 500; color: var(--on-muted);
+    }
+    .quote-name { font-size: .8125rem; font-weight: 500; color: var(--on-surface); }
+    .quote-role { font-size: .75rem; color: var(--on-faint); }
+
+    /* ── PRICING ────────────────────────────────── */
+    .pricing-section { background: var(--surface); border-top: .5px solid var(--border); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 40px; }
+    .pricing-card {
+      background: var(--bg); border: .5px solid var(--border);
+      border-radius: var(--r-xl); padding: 24px;
+    }
+    .pricing-card.featured { background: var(--surface); border: 1px solid var(--primary); }
+    .plan-chip {
+      display: inline-flex; align-items: center;
+      height: 22px; padding: 0 10px; border-radius: var(--r-full);
+      background: rgba(59,130,246,.15); color: var(--primary);
+      font-size: .6875rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .plan-name   { font-size: 1rem; font-weight: 500; margin-bottom: 2px; }
+    .plan-price  { font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: 2px; }
+    .plan-period { font-size: .8125rem; color: var(--on-faint); margin-bottom: 20px; }
+    .plan-hr     { height: .5px; background: var(--border); margin-bottom: 20px; }
+    .plan-items  { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .plan-item   { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--on-muted); }
+    .plan-item svg { width: 14px; height: 14px; stroke: var(--success); stroke-width: 1.5; fill: none; flex-shrink: 0; }
+
+    /* ── CTA FINAL ──────────────────────────────── */
+    .cta-section {
+      background: var(--navy);
+      padding: clamp(64px, 10vw, 96px) var(--gutter);
+      text-align: center;
+    }
+    .cta-inner { max-width: 600px; margin: 0 auto; }
+    .cta-section h2 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 500; letter-spacing: -.02em; line-height: 1.2;
+      color: #fff; margin-bottom: 14px;
+    }
+    .cta-section p { font-size: .9375rem; color: var(--on-ov-muted); line-height: 1.7; margin-bottom: 32px; }
+    .cta-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .cta-input {
+      height: 44px; padding: 0 16px; flex: 1; min-width: 220px;
+      background: rgba(255,255,255,.08); color: #fff;
+      border: .5px solid rgba(255,255,255,.2); border-radius: var(--r-md);
+      font-size: .9375rem; font-family: inherit; outline: none;
+      transition: border-color var(--dur) var(--ease);
+    }
+    .cta-input::placeholder { color: rgba(255,255,255,.35); }
+    .cta-input:focus { border-color: rgba(255,255,255,.5); }
+    .cta-note { font-size: .75rem; color: var(--on-ov-muted); margin-top: 12px; }
+
+    /* ── FOOTER ─────────────────────────────────── */
+    .footer {
+      background: var(--navy);
+      border-top: .5px solid rgba(255,255,255,.07);
+      padding: 28px var(--gutter);
+    }
+    .footer-inner {
+      max-width: var(--container); margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: .9375rem; font-weight: 500; color: #fff; }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: .8125rem; color: var(--on-ov-muted); text-decoration: none; transition: color var(--dur) var(--ease); }
+    .footer-links a:hover { color: #fff; }
+    .footer-copy { font-size: .75rem; color: var(--on-ov-muted); }
+
+    /* ── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 640px) {
+      .mock-sidebar { display: none; }
+      .stat-row     { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── FOCUS ──────────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* ── REDUCED MOTION ─────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ NAV -->
+<header class="nav" role="banner">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/" aria-label="Fluxio — página inicial">
+      <div class="nav-logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9 L6 6 L9 9 L12 6 L15 6"/>
+          <circle cx="15" cy="6" r="2" fill="#22D3C8" stroke="none"/>
+          <path d="M3 13 L6 10 L9 13 L12 10 L15 10" opacity=".4"/>
+        </svg>
+      </div>
+      <span class="nav-wordmark">Flux<span>io</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Navegação principal">
+      <a href="#como-funciona" class="btn btn-ghost">Como funciona</a>
+      <a href="#precos"        class="btn btn-ghost">Preços</a>
+      <a href="#cta"           class="btn btn-primary">Começar grátis</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════ HERO -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-inner">
+    <div class="eyebrow eyebrow-pill" aria-label="Lista de espera aberta — 60 dias grátis">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="6" cy="6" r="4.5"/><path d="M6 3.5v2.5l1.5 1.5"/>
+      </svg>
+      Lista de espera aberta · 60 dias grátis
+    </div>
+
+    <h1 id="hero-heading">
+      Compras aprovadas.<br>
+      <em>Com rastro. Sem WhatsApp.</em>
+    </h1>
+
+    <p class="hero-sub">
+      Fluxio é a plataforma de gestão de compras para PMEs que funciona sem treinamento.
+      O aprovador recebe um e-mail, clica em um botão. Pronto.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#cta" class="btn btn-primary btn-lg">Entrar na lista de espera</a>
+      <a href="#como-funciona" class="btn-outline-overlay">Ver como funciona</a>
+    </div>
+
+    <div class="hero-trust">
+      <div class="trust-item"><div class="trust-dot" aria-hidden="true"></div>Sem cartão de crédito</div>
+      <div class="trust-item"><div class="trust-dot" aria-hidden="true"></div>Setup em 15 minutos</div>
+      <div class="trust-item"><div class="trust-dot" aria-hidden="true"></div>Aprovação por e-mail · sem login</div>
+    </div>
+
+    <!-- PRODUCT MOCK -->
+    <div style="margin-top:48px" role="img" aria-label="Print do painel do Fluxio mostrando requisições de compra e indicadores">
+      <div class="mock-wrap">
+        <!-- browser bar -->
+        <div class="mock-bar">
+          <div class="mock-dot" style="background:#FF5F57"></div>
+          <div class="mock-dot" style="background:#FFBD2E"></div>
+          <div class="mock-dot" style="background:#28C840"></div>
+          <div class="mock-bar-addr"></div>
+        </div>
+        <!-- app shell -->
+        <div class="mock-body">
+          <!-- sidebar -->
+          <aside class="mock-sidebar" aria-hidden="true">
+            <div class="mock-sb-logo">
+              <div class="mock-sb-mark">
+                <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M2 7 L4.5 4.5 L7 7 L9.5 4.5 L12 4.5"/>
+                  <circle cx="12" cy="4.5" r="1.5" fill="#22D3C8" stroke="none"/>
+                </svg>
+              </div>
+              <span class="mock-sb-name">Flux<span>io</span></span>
+            </div>
+            <div class="mock-nav-item active">
+              <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+              Requisições
+            </div>
+            <div class="mock-nav-item">
+              <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v2.75l1.5 1.5"/></svg>
+              Pendentes
+            </div>
+            <div class="mock-nav-item">
+              <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3zM6 8h4M8 6v4"/></svg>
+              Fornecedores
+            </div>
+            <div class="mock-nav-item">
+              <svg viewBox="0 0 16 16"><path d="M3 12V8l2-2 2 2 2-4 2 3h2"/></svg>
+              Relatórios
+            </div>
+            <div class="mock-nav-item">
+              <svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3 14c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"/></svg>
+              Configurações
+            </div>
+          </aside>
+
+          <!-- content -->
+          <main class="mock-content" aria-hidden="true">
+            <div class="mock-title">Requisições</div>
+
+            <div class="stat-row">
+              <div class="stat-tile st-w">
+                <div class="stat-eye">Pendentes</div>
+                <div class="stat-val">8</div>
+                <div class="stat-meta">↑ 3 hoje</div>
+              </div>
+              <div class="stat-tile st-p">
+                <div class="stat-eye">Este mês</div>
+                <div class="stat-val">34</div>
+                <div class="stat-meta">R$ 187k</div>
+              </div>
+              <div class="stat-tile st-s">
+                <div class="stat-eye">Aprovadas</div>
+                <div class="stat-val">24</div>
+                <div class="stat-meta up">↑ 71%</div>
+              </div>
+              <div class="stat-tile st-i">
+                <div class="stat-eye">Fornecedores</div>
+                <div class="stat-val">12</div>
+                <div class="stat-meta">ativos</div>
+              </div>
+            </div>
+
+            <div class="mock-table">
+              <div class="mock-thead">
+                <span>Requisição</span>
+                <span>Solicitante</span>
+                <span>Valor</span>
+                <span>Status</span>
+              </div>
+              <div class="mock-tr">
+                <div class="mock-td strong">Notebook Dell i7 · #0051</div>
+                <div class="mock-td">Ana Lima</div>
+                <div class="mock-td mono">R$ 4.200,00</div>
+                <div class="mock-td"><span class="badge badge-pending">Pendente</span></div>
+              </div>
+              <div class="mock-tr">
+                <div class="mock-td strong">Serviço de limpeza · #0050</div>
+                <div class="mock-td">Carlos R.</div>
+                <div class="mock-td mono">R$ 890,00</div>
+                <div class="mock-td"><span class="badge badge-approved">Aprovada</span></div>
+              </div>
+              <div class="mock-tr">
+                <div class="mock-td strong">Mesa de escritório · #0049</div>
+                <div class="mock-td">Beatriz S.</div>
+                <div class="mock-td mono">R$ 1.350,00</div>
+                <div class="mock-td"><span class="badge badge-quoting">Cotação</span></div>
+              </div>
+              <div class="mock-tr">
+                <div class="mock-td strong">Software Adobe CC · #0048</div>
+                <div class="mock-td">Pedro M.</div>
+                <div class="mock-td mono">R$ 680,00</div>
+                <div class="mock-td"><span class="badge badge-draft">Rascunho</span></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ DORES -->
+<section class="pain-section" aria-labelledby="pain-heading">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">O problema</div>
+      <h2 class="section-title" id="pain-heading">Sua empresa cresce. O WhatsApp não escala.</h2>
+      <p class="section-sub">PMEs brasileiras perdem dinheiro e tempo todo mês por falta de controle no processo de compras.</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon" aria-hidden="true">
+          <svg viewBox="0 0 18 18"><path d="M9 2L2 15h14ZM9 8v3.5"/><circle cx="9" cy="13" r=".75"/></svg>
+        </div>
+        <h3>Aprovação por WhatsApp</h3>
+        <p>Nenhum rastro, sem auditoria. Quando o fornecedor cobra diferente do combinado, você não tem como contestar.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon" aria-hidden="true">
+          <svg viewBox="0 0 18 18"><rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 4V2M12 4V2M2 9h14"/></svg>
+        </div>
+        <h3>Orçamento estourado sem aviso</h3>
+        <p>Sem visibilidade das compras pendentes, o financeiro só descobre o problema quando fecha o mês.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon" aria-hidden="true">
+          <svg viewBox="0 0 18 18"><path d="M3 5h12M3 9h8M3 13h5"/></svg>
+        </div>
+        <h3>Planilhas que ninguém atualiza</h3>
+        <p>Cada área tem a própria versão. Ninguém sabe qual é a certa. O controle existe no papel, não na prática.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ COMO FUNCIONA -->
+<section class="how-section" id="como-funciona" aria-labelledby="how-heading">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Como funciona</div>
+      <h2 class="section-title" id="how-heading">Três passos. Zero treinamento.</h2>
+      <p class="section-sub">O Fluxio foi desenhado para o aprovador que tem 30 segundos, não para o analista de TI.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">01</div>
+        <h3>Requisição em 2 minutos</h3>
+        <p>O solicitante preenche um formulário adaptado para a sua empresa — categorias, campos e alçadas configuradas no onboarding.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">02</div>
+        <h3>Aprovação por e-mail · 1 clique</h3>
+        <p>O aprovador recebe o resumo completo da requisição com dois botões: Aprovar ou Rejeitar. Sem login, sem novo sistema para aprender.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">03</div>
+        <h3>Trilha de auditoria automática</h3>
+        <p>Cada aprovação gera um registro imutável: quem aprovou, quando, de qual dispositivo. Disponível para auditorias e disputas com fornecedores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ FEATURE -->
+<section class="feature-section" aria-labelledby="feature-heading">
+  <div class="feature-inner" style="padding-top:clamp(56px,9vw,96px);padding-bottom:clamp(56px,9vw,96px)">
+    <div class="feature-text">
+      <div class="eyebrow">Aprovação por e-mail</div>
+      <h2 id="feature-heading">O aprovador nunca precisa aprender um novo sistema.</h2>
+      <p>O link de aprovação é assinado, expira em 72h e é de uso único. O backend valida a identidade antes de processar qualquer ação.</p>
+      <div class="check-list">
+        <div class="check-item">
+          <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M2.5 7.5l3.5 3.5 6.5-6.5"/></svg>
+          Funciona em qualquer e-mail — Gmail, Outlook, Hotmail
+        </div>
+        <div class="check-item">
+          <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M2.5 7.5l3.5 3.5 6.5-6.5"/></svg>
+          Rejeição com motivo obrigatório
+        </div>
+        <div class="check-item">
+          <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M2.5 7.5l3.5 3.5 6.5-6.5"/></svg>
+          Notificação imediata para o solicitante
+        </div>
+        <div class="check-item">
+          <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M2.5 7.5l3.5 3.5 6.5-6.5"/></svg>
+          IP e timestamp registrados na trilha de auditoria
+        </div>
+      </div>
+    </div>
+
+    <!-- email mockup -->
+    <div class="email-mock" role="img" aria-label="Exemplo de e-mail de aprovação do Fluxio">
+      <div class="email-header">
+        <svg viewBox="0 0 20 20" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 10 L6 7 L9 10 L12 7 L16 7"/>
+          <circle cx="16" cy="7" r="2.5" fill="#22D3C8" stroke="none"/>
+        </svg>
+        <span class="email-logo-text">Flux<span>io</span></span>
+      </div>
+      <div class="email-body">
+        <p class="email-greeting">Olá, <strong>Rafael</strong> — você tem uma requisição aguardando aprovação.</p>
+        <div class="email-req-box">
+          <div class="email-req-row"><strong>Requisição</strong>#0051 · Equipamentos de TI</div>
+          <div class="email-req-row"><strong>Solicitante</strong>Ana Lima · Compras</div>
+          <div class="email-req-row"><strong>Valor</strong>R$ 4.200,00</div>
+          <div class="email-req-row"><strong>Justificativa</strong>Notebook para novo colaborador</div>
+        </div>
+        <div class="email-actions">
+          <button class="email-btn email-btn-approve">✓&nbsp; Aprovar</button>
+          <button class="email-btn email-btn-reject">✕&nbsp; Rejeitar</button>
+        </div>
+        <p class="email-footer">Link válido por 72h · uso único · fluxio.com.br</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ POR QUE AGORA -->
+<section class="proof-section" aria-labelledby="proof-heading">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Acesso antecipado</div>
+      <h2 class="section-title" id="proof-heading">Seja um dos primeiros.</h2>
+      <p class="section-sub">O Fluxio ainda não tem clientes — e é exatamente por isso que as primeiras vagas têm condições que nunca mais vão existir.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">60 dias</div>
+        <h3>Acesso gratuito completo</h3>
+        <p>Todas as funcionalidades sem custo. Tempo suficiente para você avaliar com calma se o Fluxio resolve o problema da sua empresa.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">Preço travado</div>
+        <h3>Para sempre no valor de lançamento</h3>
+        <p>O preço que você fechar agora é o seu preço definitivo. Mesmo quando o produto crescer e o plano aumentar para novos clientes.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">Onboarding pessoal</div>
+        <h3>Configuramos junto com você</h3>
+        <p>O Fluxio é configurado para o processo da sua empresa: alçadas, categorias, aprovadores. Você começa usando, não configurando.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ PRICING -->
+<section class="pricing-section" id="precos" aria-labelledby="pricing-heading">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Preços</div>
+      <h2 class="section-title" id="pricing-heading">Sem surpresa no bolso.</h2>
+      <p class="section-sub">Taxa única por empresa. Sem cobrar por usuário.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="pricing-card">
+        <div class="plan-name">Básico</div>
+        <div class="plan-price">R$ 297</div>
+        <div class="plan-period">por mês · cobrado mensalmente</div>
+        <div class="plan-hr"></div>
+        <div class="plan-items">
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Até 50 requisições/mês</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>3 aprovadores</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>2 centros de custo</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Aprovação por e-mail</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Suporte e-mail 48h</div>
+        </div>
+        <a href="#cta" class="btn btn-secondary btn-full">Começar grátis</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="plan-chip">Mais popular</div>
+        <div class="plan-name">Crescimento</div>
+        <div class="plan-price">R$ 597</div>
+        <div class="plan-period">por mês · cobrado mensalmente</div>
+        <div class="plan-hr"></div>
+        <div class="plan-items">
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Requisições ilimitadas</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Aprovadores ilimitados</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Centros de custo ilimitados</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Exportação CSV · relatórios</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Suporte e-mail 24h</div>
+        </div>
+        <a href="#cta" class="btn btn-primary btn-full">Começar grátis</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">R$ 997</div>
+        <div class="plan-period">por mês · cobrado mensalmente</div>
+        <div class="plan-hr"></div>
+        <div class="plan-items">
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Tudo do Crescimento</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>API de integração</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Webhooks</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>White-label parcial</div>
+          <div class="plan-item"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-6"/></svg>Suporte prioritário 4h</div>
+        </div>
+        <a href="#cta" class="btn btn-secondary btn-full">Falar com vendas</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ CTA FINAL -->
+<section class="cta-section" id="cta" aria-labelledby="cta-heading">
+  <div class="cta-inner">
+    <div class="eyebrow eyebrow-pill" style="display:inline-flex;margin-bottom:24px">
+      <div class="trust-dot" aria-hidden="true"></div>
+      60 dias grátis para os primeiros
+    </div>
+    <h2 id="cta-heading">Pare de aprovar compras pelo WhatsApp.</h2>
+    <p>Entre na lista de espera. Entramos em contato em 48h para configurar o Fluxio junto com você.</p>
+    <div class="cta-form">
+      <a
+        class="btn btn-primary btn-lg"
+        href="mailto:rabbitlabtech@gmail.com?subject=Quero%20entrar%20na%20lista%20do%20Fluxio&body=Ol%C3%A1%2C%20tenho%20interesse%20em%20conhecer%20o%20Fluxio."
+      >Quero minha vaga</a>
+    </div>
+    <p class="cta-note">
+      Ou mande um e-mail diretamente para
+      <a href="mailto:rabbitlabtech@gmail.com" style="color:var(--accent);text-decoration:none">rabbitlabtech@gmail.com</a>
+    </p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ FOOTER -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <a class="footer-logo" href="/" aria-label="Fluxio">
+      <div class="nav-logo-mark" aria-hidden="true" style="width:24px;height:24px;border-radius:6px">
+        <svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9 L6 6 L9 9 L12 6 L15 6"/>
+          <circle cx="15" cy="6" r="2" fill="#22D3C8" stroke="none"/>
+          <path d="M3 13 L6 10 L9 13 L12 10 L15 10" opacity=".4"/>
+        </svg>
+      </div>
+      Fluxio
+    </a>
+    <nav class="footer-links" aria-label="Links do rodapé">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#precos">Preços</a>
+      <a href="mailto:rabbitlabtech@gmail.com">Contato</a>
+    </nav>
+    <small class="footer-copy">© 2026 Fluxio</small>
+  </div>
+</footer>
+
+<!-- screen-reader only utility -->
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}</style>
+
+</body>
+</html>
